@@ -228,8 +228,8 @@
           </div>
           ` : ""}
           <div>
-            <span class="trip-detail-label">License #</span>
-            <strong>${escapeHtml(b.license_number)}</strong>
+            <span class="trip-detail-label">Driver's License</span>
+            <strong>${escapeHtml(b.license_number || (b.license_photo_url ? "✓ Photo Uploaded" : "—"))}</strong>
           </div>
         </div>
 
@@ -294,7 +294,7 @@
             <span class="badge badge-verified">&#10003; Signed Digital Agreement</span>
           </div>
           <div style="margin-top:6px;font-size:0.85rem;color:#475569;">
-            <strong>Renter:</strong> ${escapeHtml(b.customer_name)} &bull; <strong>License:</strong> ${escapeHtml(b.license_number)}${b.customer_address ? ` &bull; <strong>Address:</strong> ${escapeHtml(b.customer_address)}` : ""}
+            <strong>Renter:</strong> ${escapeHtml(b.customer_name)} &bull; <strong>License:</strong> ${escapeHtml(b.license_number || (b.license_photo_url ? "✓ Photo Uploaded" : "Verified on pickup"))}${b.customer_address ? ` &bull; <strong>Address:</strong> ${escapeHtml(b.customer_address)}` : ""}
             ${b.contract_signed_at ? `<br><strong>Signed At:</strong> ${escapeHtml(b.contract_signed_at)}` : ""}
           </div>
         </div>

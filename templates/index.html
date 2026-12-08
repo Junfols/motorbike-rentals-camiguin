@@ -611,30 +611,29 @@
           <div id="modal-promo-rates" class="hidden" style="margin-top:6px;display:flex;flex-direction:column;gap:4px;font-size:0.84rem;"></div>
         </div>
 
-        <div class="info-box">
-          <h4>Upcoming Booked Dates</h4>
-          <div id="modal-booked-ranges" class="booked-ranges-list"></div>
-        </div>
-
-        <div class="info-box modal-reviews-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h4>Rider Reviews</h4>
-            <span id="modal-bike-rating-summary" class="bike-rating-pill" style="font-size:0.8rem;">
-              <span class="rating-star">&#9733;</span> <strong id="modal-rating-avg">5.0</strong> (<span id="modal-rating-count">0</span>)
-            </span>
+        <details class="express-drawer modal-bike-extra-drawer">
+          <summary>📅 Booked Dates &amp; ⭐ Rider Reviews <span id="modal-bike-rating-summary" class="bike-rating-pill" style="font-size:0.78rem;margin-left:auto;"><span class="rating-star">&#9733;</span> <strong id="modal-rating-avg">5.0</strong> (<span id="modal-rating-count">0</span>)</span></summary>
+          <div class="express-drawer-body">
+            <div class="info-box" style="margin-bottom:10px;">
+              <h4>Upcoming Booked Dates</h4>
+              <div id="modal-booked-ranges" class="booked-ranges-list"></div>
+            </div>
+            <div class="info-box modal-reviews-box" style="margin-bottom:0;">
+              <h4>Rider Reviews</h4>
+              <div id="modal-reviews-list" class="modal-reviews-list" style="margin-top:8px;">
+                <div class="text-muted" style="font-size:0.82rem;">No reviews yet for this motorbike.</div>
+              </div>
+            </div>
           </div>
-          <div id="modal-reviews-list" class="modal-reviews-list" style="margin-top:8px;">
-            <div class="text-muted" style="font-size:0.82rem;">No reviews yet for this motorbike.</div>
-          </div>
-        </div>
+        </details>
       </div>
 
-      <!-- Right Column: Interactive Booking Form -->
+      <!-- Right Column: Compact 1-Page Express Booking Form -->
       <form id="booking-form" class="booking-form">
         <input type="hidden" id="booking-bike-id" name="bike_id">
 
-        <div class="form-section-title">1. Rental Schedule &amp; Camiguin Pickup / Drop-off</div>
-        <div id="booking-rental-type-wrap" class="form-group hidden" style="margin-bottom:10px;">
+        <div class="form-section-title">1. Dates &amp; Pickup</div>
+        <div id="booking-rental-type-wrap" class="form-group hidden" style="margin-bottom:8px;">
           <label for="booking-rental-type">Rental Duration Option</label>
           <select id="booking-rental-type" name="rental_type">
             <option value="full_day">🗓️ Full Day (24 Hours / Multi-Day)</option>
@@ -655,13 +654,25 @@
           </div>
         </div>
 
-        <div id="modal-availability-wrap" class="modal-avail-wrap">
-          <div class="modal-avail-head">
-            <span><strong>35-Day Availability</strong> <small class="text-muted">(Tap dates to choose Pickup &amp; Return)</small></span>
-            <button type="button" id="modal-next-available-btn" class="btn btn-sm btn-outline hidden">Next Available Date</button>
-          </div>
-          <div id="modal-availability-calendar" class="modal-avail-calendar"></div>
+        <div id="quick-duration-bar" class="quick-duration-bar" aria-label="Quick rental duration">
+          <span class="quick-duration-label">Quick pick:</span>
+          <button type="button" class="quick-duration-chip" data-days="1">1 Day</button>
+          <button type="button" class="quick-duration-chip" data-days="2">2 Days</button>
+          <button type="button" class="quick-duration-chip" data-days="3">3 Days</button>
+          <button type="button" class="quick-duration-chip" data-days="5">5 Days</button>
+          <button type="button" class="quick-duration-chip" data-days="7">1 Week</button>
         </div>
+
+        <details id="modal-availability-drawer" class="express-drawer" style="margin-bottom:10px;">
+          <summary>📅 Check 35-Day Availability Calendar <small class="text-muted">(Tap to view open dates)</small></summary>
+          <div id="modal-availability-wrap" class="modal-avail-wrap" style="margin:8px 0 0;border:none;padding:4px 0 0;background:transparent;">
+            <div class="modal-avail-head">
+              <span class="text-muted" style="font-size:0.8rem;">Tap dates to choose Pickup &amp; Return</span>
+              <button type="button" id="modal-next-available-btn" class="btn btn-sm btn-outline hidden">Next Available Date</button>
+            </div>
+            <div id="modal-availability-calendar" class="modal-avail-calendar"></div>
+          </div>
+        </details>
 
         <div class="form-grid-2">
           <div class="form-group">
@@ -683,7 +694,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="booking-pickup-method">Pickup Point / Method *</label>
+            <label for="booking-pickup-method">Pickup Location *</label>
             <select id="booking-pickup-method" name="pickup_method">
               <option value="shop">Shop Pickup (Free)</option>
               <option id="delivery-option-benoni" value="benoni_port">Benoni Port (+₱200)</option>
@@ -695,34 +706,6 @@
           </div>
         </div>
 
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="booking-pickup-location-preset">Camiguin Pickup Location (Preset Dropdown) *</label>
-            <select id="booking-pickup-location-preset">
-              <option value="shop" data-method="shop" data-address="Shop Pickup">🏪 Shop Pickup (At Partner Rental Shop)</option>
-              <option value="Benoni Port (Mahinog)" data-method="benoni_port" data-lat="9.1306" data-lng="124.7937" data-address="Benoni Port (Mahinog)">🚢 Benoni Port (Mahinog) (+₱200)</option>
-              <option value="Balbagon Port (Mambajao)" data-method="balbagon_port" data-lat="9.2561" data-lng="124.7175" data-address="Balbagon Port (Mambajao)">⛴️ Balbagon Port (Mambajao) (Free)</option>
-              <option value="Camiguin Airport (Mambajao)" data-method="airport" data-lat="9.2530" data-lng="124.7061" data-address="Camiguin Airport (Mambajao)">✈️ Camiguin Airport (Mambajao) (Free)</option>
-              <option value="Hotel / Resort Delivery (Mambajao)" data-method="around_mambajao" data-lat="9.2553" data-lng="124.6468" data-address="Hotel / Resort Delivery (Mambajao)">🌴 Hotel / Resort Delivery (Mambajao) (Free)</option>
-              <option value="Hotel / Resort Delivery (Catarman)" data-method="delivery" data-lat="9.2010" data-lng="124.6320" data-address="Hotel / Resort Delivery (Catarman)">🏖️ Hotel / Resort Delivery (Catarman)</option>
-              <option value="Hotel / Resort Delivery (Sagay)" data-method="delivery" data-lat="9.1410" data-lng="124.7210" data-address="Hotel / Resort Delivery (Sagay)">🌊 Hotel / Resort Delivery (Sagay)</option>
-              <option value="Hotel / Resort Delivery (Guinsiliban)" data-method="delivery" data-lat="9.1005" data-lng="124.7840" data-address="Hotel / Resort Delivery (Guinsiliban)">🏝️ Hotel / Resort Delivery (Guinsiliban)</option>
-              <option value="Hotel / Resort Delivery (Mahinog)" data-method="delivery" data-lat="9.1552" data-lng="124.7891" data-address="Hotel / Resort Delivery (Mahinog)">✨ Hotel / Resort Delivery (Mahinog)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="booking-dropoff-location-preset">Drop-off / Return Point *</label>
-            <select id="booking-dropoff-location-preset">
-              <option value="Same as Pickup Location">🔄 Same as Pickup Location</option>
-              <option value="Benoni Port (Mahinog)">🚢 Benoni Port (Mahinog)</option>
-              <option value="Balbagon Port (Mambajao)">⛴️ Balbagon Port (Mambajao)</option>
-              <option value="Camiguin Airport (Mambajao)">✈️ Camiguin Airport (Mambajao)</option>
-              <option value="Hotel / Resort Delivery (Mambajao, Catarman, Sagay, Guinsiliban)">🏨 Hotel / Resort Pickup (Mambajao, Catarman, Sagay, Guinsiliban)</option>
-              <option value="Partner Rental Shop">🏪 Return at Partner Rental Shop</option>
-            </select>
-          </div>
-        </div>
-
         <div id="delivery-address-group" class="form-group hidden">
           <label for="booking-delivery-address" id="delivery-address-label">Delivery Address / Handover Details *</label>
           <input type="text" id="booking-delivery-address" name="delivery_address" placeholder="e.g., Resort name / Benoni Port / Airport flight details">
@@ -730,11 +713,11 @@
           <input type="hidden" id="booking-delivery-lng" name="delivery_lng">
 
           <!-- Delivery Map Pinning & Camiguin Landmarks -->
-          <div class="delivery-map-card" style="margin-top:10px;padding:12px;background:#f8fafc;border:1px solid var(--border,#e2e8f0);border-radius:12px;">
+          <div class="delivery-map-card" style="margin-top:8px;padding:10px;background:#f8fafc;border:1px solid var(--border,#e2e8f0);border-radius:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
               <div>
-                <strong style="font-size:0.92rem;">🗺️ Camiguin Tourist Map &amp; Delivery Pin</strong>
-                <small class="field-hint" style="display:block;margin:2px 0 0;">Tap a shortcut or drag the pin to your resort/port:</small>
+                <strong style="font-size:0.88rem;">🗺️ Pin Resort / Port Location</strong>
+                <small class="field-hint" style="display:block;margin:2px 0 0;">Tap a shortcut or drag the pin:</small>
               </div>
               <button type="button" id="locate-me-btn" class="btn btn-sm btn-outline">📍 My GPS Location</button>
             </div>
@@ -751,22 +734,11 @@
               <button type="button" class="btn btn-sm btn-outline landmark-chip" data-name="White Island Jump-off" data-lat="9.2538" data-lng="124.6532">🏝️ White Island</button>
             </div>
 
-            <div id="delivery-map" class="delivery-map-container" style="height: 220px; width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; z-index: 1;"></div>
+            <div id="delivery-map" class="delivery-map-container" style="height: 200px; width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; z-index: 1;"></div>
             <div id="delivery-pin-coords" class="delivery-pin-coords text-muted" style="font-size: 0.78rem; margin-top: 6px;">
               <span>Pinned: <span id="delivery-coords-text">Tap anywhere on map or choose shortcut to pin</span></span>
             </div>
           </div>
-        </div>
-
-        <div class="addons-row">
-          <label class="checkbox-card">
-            <input type="checkbox" id="booking-extra-helmet" name="extra_helmet">
-            <span>Extra Helmet (+{{ shop.currency }}{{ shop.extra_helmet_fee }}/day)</span>
-          </label>
-          <label class="checkbox-card">
-            <input type="checkbox" id="booking-top-box" name="top_box">
-            <span>Rear Top Box (+{{ shop.currency }}{{ shop.top_box_fee }}/day)</span>
-          </label>
         </div>
 
         <div id="quote-box" class="quote-box">
@@ -784,82 +756,69 @@
             <input type="text" id="booking-customer-name" name="customer_name" required placeholder="Juan Dela Cruz">
           </div>
           <div class="form-group">
-            <label for="booking-customer-phone">Mobile / WhatsApp Number *</label>
+            <label for="booking-customer-phone">Mobile / WhatsApp *</label>
             <input type="tel" id="booking-customer-phone" name="customer_phone" required placeholder="0917 123 4567">
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="booking-customer-address">Address (Home / Resort / Hotel Address) *</label>
-          <input type="text" id="booking-customer-address" name="customer_address" required placeholder="e.g., Cagayan de Oro City / Paras Beach Resort, Yumbing">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="booking-customer-address">Address (Home / Resort / Hotel) *</label>
+          <input type="text" id="booking-customer-address" name="customer_address" required placeholder="e.g., Cagayan de Oro / Paras Beach Resort, Yumbing">
         </div>
 
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="booking-license-number">Driver's License Number *</label>
-            <input type="text" id="booking-license-number" name="license_number" required placeholder="e.g., G01-23-456789">
-          </div>
-          <div class="form-group">
-            <label for="booking-customer-email">Email (Optional)</label>
-            <input type="email" id="booking-customer-email" name="customer_email" placeholder="juan@example.com">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="booking-notes">Notes / Special Requests</label>
-          <textarea id="booking-notes" name="notes" rows="2" placeholder="Helmet size (M/L), ferry arrival time, etc."></textarea>
-        </div>
-
-        <div class="form-section-title">3. Digital Rental Agreement &amp; Valid ID Verification 📝</div>
-        <div class="contract-box" style="padding:14px;background:#f8fafc;border:1px solid var(--border,#e2e8f0);border-radius:12px;margin-bottom:16px;">
-          <div class="contract-terms-box" style="background:#ffffff;padding:12px;border-radius:8px;border:1px solid #e2e8f0;font-size:0.82rem;max-height:240px;overflow-y:auto;">
-            <h5 id="contract-terms-heading" style="margin:0 0 8px;font-size:0.9rem;color:var(--text,#1e293b);text-transform:uppercase;letter-spacing:0.02em;">📄 MOTORBIKE RENTAL FORM AGREEMENT</h5>
-            <div id="contract-terms-body" style="line-height:1.45;color:var(--text-muted,#475569);">
-              <div style="font-weight:700;color:#1e293b;margin:6px 0 4px;">RESPONSIBILITIES &amp; LIABILITY:</div>
-              <ul class="contract-terms-list" style="margin:0 0 8px;padding-left:18px;">
-                <li>I am responsible for any damages caused by myself or members of my party against people, equipment, and property. I understand that loss or damage to any part of the motor vehicle will require payment for replacement or repair fees.</li>
-                <li>I am aware of local laws; I am able and have a valid license to drive, and I take full responsibility for any loss or damage due to collision, accident, fire, flood, theft, or vandalism.</li>
-                <li>I am responsible for all fines and penalties for traffic law violations that occur during rental days.</li>
-              </ul>
-              <div style="font-weight:700;color:#1e293b;margin:8px 0 4px;">MINIMUM CHARGE FOR DAMAGE AND LOSS AS IT FOLLOWS:</div>
-              <ul class="contract-terms-list" style="margin:0 0 8px;padding-left:18px;">
-                <li><strong>₱2,000.00</strong> minimum fee for any crash, more for further damage</li>
-                <li><strong>₱1,000.00</strong> helmet loss / broken</li>
-                <li><strong>₱500.00</strong> helmet lock</li>
-                <li><strong>₱500.00</strong> phone holder loss</li>
-                <li><strong>₱3,000.00</strong> loss key</li>
-              </ul>
-              <div style="font-weight:700;color:#1e293b;margin:8px 0 4px;">ADDITIONAL CHARGES THAT APPLIED:</div>
-              <ul class="contract-terms-list" style="margin:0 0 8px;padding-left:18px;">
-                <li><strong>₱100.00</strong> transportation fee for motor vehicle</li>
-                <li><strong>₱200.00</strong> service fee for returning vehicle without gas / not maintaining the exact gas level when rented at the beginning</li>
-                <li><strong>₱500.00</strong> flat tire</li>
-              </ul>
-              <div style="font-weight:700;color:#1e293b;margin:8px 0 4px;">OTHER TERMS &amp; REMINDERS:</div>
-              <ul class="contract-terms-list" style="margin:0;padding-left:18px;">
-                <li>The rental fee is for a <strong>24-hour period ONLY</strong> unless additional charge is paid for extension.</li>
-                <li>Take a photo of any Valid ID / Driver's License.</li>
-                <li><strong>No refund</strong> for motor rental payment.</li>
-                <li>Gas is Unleaded. Please provide Driver's License.</li>
-                <li>I fully understand the terms and conditions mentioned above.</li>
-              </ul>
+        <details id="booking-extras-drawer" class="express-drawer" style="margin-bottom:12px;">
+          <summary>⚙️ Optional: Add-ons, Drop-off Point, Email &amp; Notes <span id="booking-extras-badge" class="express-drawer-badge hidden"></span></summary>
+          <div class="express-drawer-body">
+            <div class="addons-row" style="margin-bottom:10px;">
+              <label class="checkbox-card">
+                <input type="checkbox" id="booking-extra-helmet" name="extra_helmet">
+                <span>Extra Helmet (+{{ shop.currency }}{{ shop.extra_helmet_fee }}/day)</span>
+              </label>
+              <label class="checkbox-card">
+                <input type="checkbox" id="booking-top-box" name="top_box">
+                <span>Rear Top Box (+{{ shop.currency }}{{ shop.top_box_fee }}/day)</span>
+              </label>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="booking-dropoff-location-preset">Drop-off / Return Point</label>
+                <select id="booking-dropoff-location-preset">
+                  <option value="Same as Pickup Location">🔄 Same as Pickup Location</option>
+                  <option value="Benoni Port (Mahinog)">🚢 Benoni Port (Mahinog)</option>
+                  <option value="Balbagon Port (Mambajao)">⛴️ Balbagon Port (Mambajao)</option>
+                  <option value="Camiguin Airport (Mambajao)">✈️ Camiguin Airport (Mambajao)</option>
+                  <option value="Hotel / Resort Delivery (Mambajao, Catarman, Sagay, Guinsiliban)">🏨 Hotel / Resort Pickup (Mambajao, Catarman, Sagay, Guinsiliban)</option>
+                  <option value="Partner Rental Shop">🏪 Return at Partner Rental Shop</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="booking-customer-email">Email (Optional)</label>
+                <input type="email" id="booking-customer-email" name="customer_email" placeholder="juan@example.com">
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="booking-notes">Notes / Special Requests</label>
+              <textarea id="booking-notes" name="notes" rows="2" placeholder="Helmet size (M/L), ferry arrival time, etc."></textarea>
             </div>
           </div>
+        </details>
 
-          <div class="form-group" style="margin-top:12px;">
-            <label for="booking-license-photo"><strong>Valid Philippine Driver's License or Foreign Driver's Permit Photo *</strong> <small class="text-muted">(Direct camera shot or upload)</small></label>
+        <div class="form-section-title">3. Driver's License &amp; Agreement 📝</div>
+        <div class="contract-box" style="padding:12px;background:#f8fafc;border:1px solid var(--border,#e2e8f0);border-radius:12px;margin-bottom:14px;">
+          <div class="form-group" style="margin-bottom:10px;">
+            <label for="booking-license-photo"><strong>Driver's License / Foreign Permit Photo *</strong> <small class="text-muted">(No need to type license #)</small></label>
             <input type="file" id="booking-license-photo" name="license_photo" accept="image/*" capture="environment" required>
             <div id="license-preview-container" class="license-preview-container hidden" style="margin-top:8px;display:flex;align-items:center;gap:10px;">
               <img id="license-preview-img" src="" alt="Driver's License Preview" class="license-preview-thumb" style="width:100px;height:65px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;">
               <button type="button" id="remove-license-photo-btn" class="btn btn-sm btn-outline">Change Photo</button>
             </div>
-            <small class="field-hint">Required for valid ID verification &amp; pre-filled digital rental contract before key handover.</small>
+            <small class="field-hint">Snap or upload a clear photo of your valid Driver's License.</small>
           </div>
 
-          <div class="form-group" style="margin-top:12px;">
-            <label><strong>Renter Digital Signature (Pirma gamit ang tudlo) *</strong></label>
+          <div class="form-group" style="margin-bottom:10px;">
+            <label><strong>Digital Signature (Pirma gamit ang tudlo) *</strong></label>
             <div class="signature-canvas-wrap" style="position:relative;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:4px;overflow:hidden;">
-              <canvas id="signature-pad" class="signature-pad-canvas" width="450" height="130" style="display:block;width:100%;height:130px;touch-action:none;cursor:crosshair;"></canvas>
+              <canvas id="signature-pad" class="signature-pad-canvas" width="450" height="110" style="display:block;width:100%;height:110px;touch-action:none;cursor:crosshair;"></canvas>
               <input type="hidden" id="booking-signature-data" name="signature_data">
               <div class="signature-controls" style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px;border-top:1px dashed #e2e8f0;font-size:0.78rem;">
                 <span id="signature-status" class="signature-status text-muted">✍️ Sign above using finger or stylus</span>
@@ -868,9 +827,46 @@
             </div>
           </div>
 
-          <label class="checkbox-card" style="margin-top:10px;">
+          <details id="contract-terms-drawer" class="express-drawer" style="margin-bottom:10px;background:#ffffff;">
+            <summary>📄 Read Motorbike Rental Agreement &amp; Damage Fees</summary>
+            <div class="contract-terms-box" style="background:#ffffff;padding:10px 12px;border-radius:8px;font-size:0.82rem;max-height:220px;overflow-y:auto;">
+              <h5 id="contract-terms-heading" style="margin:0 0 8px;font-size:0.88rem;color:var(--text,#1e293b);text-transform:uppercase;letter-spacing:0.02em;">📄 MOTORBIKE RENTAL FORM AGREEMENT</h5>
+              <div id="contract-terms-body" style="line-height:1.45;color:var(--text-muted,#475569);">
+                <div style="font-weight:700;color:#1e293b;margin:6px 0 4px;">RESPONSIBILITIES &amp; LIABILITY:</div>
+                <ul class="contract-terms-list" style="margin:0 0 8px;padding-left:18px;">
+                  <li>I am responsible for any damages caused by myself or members of my party against people, equipment, and property. I understand that loss or damage to any part of the motor vehicle will require payment for replacement or repair fees.</li>
+                  <li>I am aware of local laws; I am able and have a valid license to drive, and I take full responsibility for any loss or damage due to collision, accident, fire, flood, theft, or vandalism.</li>
+                  <li>I am responsible for all fines and penalties for traffic law violations that occur during rental days.</li>
+                </ul>
+                <div style="font-weight:700;color:#1e293b;margin:8px 0 4px;">MINIMUM CHARGE FOR DAMAGE AND LOSS AS IT FOLLOWS:</div>
+                <ul class="contract-terms-list" style="margin:0 0 8px;padding-left:18px;">
+                  <li><strong>₱2,000.00</strong> minimum fee for any crash, more for further damage</li>
+                  <li><strong>₱1,000.00</strong> helmet loss / broken</li>
+                  <li><strong>₱500.00</strong> helmet lock</li>
+                  <li><strong>₱500.00</strong> phone holder loss</li>
+                  <li><strong>₱3,000.00</strong> loss key</li>
+                </ul>
+                <div style="font-weight:700;color:#1e293b;margin:8px 0 4px;">ADDITIONAL CHARGES THAT APPLIED:</div>
+                <ul class="contract-terms-list" style="margin:0 0 8px;padding-left:18px;">
+                  <li><strong>₱100.00</strong> transportation fee for motor vehicle</li>
+                  <li><strong>₱200.00</strong> service fee for returning vehicle without gas / not maintaining the exact gas level when rented at the beginning</li>
+                  <li><strong>₱500.00</strong> flat tire</li>
+                </ul>
+                <div style="font-weight:700;color:#1e293b;margin:8px 0 4px;">OTHER TERMS &amp; REMINDERS:</div>
+                <ul class="contract-terms-list" style="margin:0;padding-left:18px;">
+                  <li>The rental fee is for a <strong>24-hour period ONLY</strong> unless additional charge is paid for extension.</li>
+                  <li>Take a photo of any Valid ID / Driver's License.</li>
+                  <li><strong>No refund</strong> for motor rental payment.</li>
+                  <li>Gas is Unleaded. Please provide Driver's License.</li>
+                  <li>I fully understand the terms and conditions mentioned above.</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+
+          <label class="checkbox-card" style="margin-top:0;">
             <input type="checkbox" id="booking-contract-agree" name="contract_agreed" value="1" required>
-            <span><strong>I FULLY UNDERSTAND AND AGREE TO THE TERMS AND CONDITIONS MENTIONED ABOVE.</strong></span>
+            <span><strong>I AGREE TO THE MOTORBIKE RENTAL TERMS &amp; CONDITIONS.</strong></span>
           </label>
         </div>
 
@@ -984,5 +980,5 @@
   window.INITIAL_FEATURED_SHOP = {{ (featured_shop or None) | tojson }};
   window.INITIAL_STOREFRONT_BOOTSTRAP = {{ (storefront_bootstrap or None) | tojson }};
 </script>
-<script src="/static/js/storefront.js?v=25"></script>
+<script src="/static/js/storefront.js?v=26"></script>
 {% endblock %}

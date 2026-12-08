@@ -1405,8 +1405,6 @@ def create_app(test_config: dict | None = None) -> Flask:
             return jsonify({"error": "Full name is required."}), 400
         if len(_normalize_phone(customer_phone)) < 7:
             return jsonify({"error": "Please provide a valid mobile or WhatsApp number."}), 400
-        if not license_number:
-            return jsonify({"error": "Driver's license number is required."}), 400
         valid_pickup_methods = (
             "shop",
             "delivery",
@@ -1469,7 +1467,7 @@ def create_app(test_config: dict | None = None) -> Flask:
                 validated_license = _validate_image_upload(license_file, prefix="license")
             except ValueError as exc:
                 return jsonify({"error": f"Driver's License upload: {exc}"}), 400
-        if require_license_photo and validated_license is None:
+        if (require_license_photo or not license_number) and validated_license is None:
             return (
                 jsonify(
                     {

@@ -3850,5 +3850,103 @@ img.bike-placeholder-svg {
   }
 }
 
+/* Express Compact 1-Page Booking Form */
+.quick-duration-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -2px 0 10px;
+}
+
+.quick-duration-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted, #64748b);
+  margin-right: 2px;
+}
+
+.quick-duration-chip {
+  appearance: none;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.quick-duration-chip:hover {
+  border-color: var(--primary, #ea580c);
+  color: var(--primary-dark, #c2410c);
+  background: #fff7ed;
+}
+
+.quick-duration-chip.active {
+  background: var(--primary, #ea580c);
+  border-color: var(--primary, #ea580c);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(234, 88, 12, 0.22);
+}
+
+.express-drawer {
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  background: #f8fafc;
+  padding: 8px 11px;
+}
+
+.express-drawer > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #1e293b;
+  user-select: none;
+}
+
+.express-drawer > summary::-webkit-details-marker {
+  display: none;
+}
+
+.express-drawer > summary::after {
+  content: "▾";
+  margin-left: auto;
+  font-size: 0.9rem;
+  color: #64748b;
+  transition: transform 0.15s ease;
+}
+
+.express-drawer[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.express-drawer-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.express-drawer-badge {
+  background: #ffedd5;
+  color: #c2410c;
+  border: 1px solid #fdba74;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.modal-bike-extra-drawer > summary::after {
+  margin-left: 6px;
+}
+
+
 
 

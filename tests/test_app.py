@@ -1686,7 +1686,7 @@ class MotorbikeRentalPWATests(unittest.TestCase):
     def test_qr_upload_accepts_jfif_and_highres_images_and_network_first_scripts(self):
         with self.client.get("/sw.js") as sw_resp:
             sw_text = sw_resp.get_data(as_text=True)
-        self.assertIn("motoride-pwa-v25", sw_text)
+        self.assertIn("motoride-pwa-v26", sw_text)
         self.assertIn('/static/js/', sw_text)
         home_html = self.client.get("/").get_data(as_text=True)
         self.assertIn("window.__deferredInstallPrompt", home_html)
@@ -1700,7 +1700,7 @@ class MotorbikeRentalPWATests(unittest.TestCase):
         login_resp = self.client.post("/api/admin/login", json={"password": "admin1234"})
         self.assertEqual(login_resp.status_code, 200)
         admin_html = self.client.get("/admin").get_data(as_text=True)
-        self.assertIn('/static/js/admin.js?v=25', admin_html)
+        self.assertIn('/static/js/admin.js?v=26', admin_html)
         self.assertIn('.jfif', admin_html)
 
         # Windows/Edge/Messenger saves often use .jfif -> served cleanly as image/jpeg
@@ -1739,8 +1739,8 @@ class MotorbikeRentalPWATests(unittest.TestCase):
 
     def test_return_date_defaults_to_select_date_prompt_without_prefill(self):
         index_html = self.client.get("/").get_data(as_text=True)
-        self.assertIn('/static/css/style.css?v=24', index_html)
-        self.assertIn('/static/js/storefront.js?v=25', index_html)
+        self.assertIn('/static/css/style.css?v=26', index_html)
+        self.assertIn('/static/js/storefront.js?v=26', index_html)
         self.assertIn('class="bike-card"', index_html)
         self.assertNotIn('<div class="loading-state">Loading motorbikes...</div>', index_html)
         self.assertIn('id="modal-availability-calendar"', index_html)
@@ -2011,7 +2011,7 @@ class MotorbikeRentalPWATests(unittest.TestCase):
 
         partner_html = self.client.get("/partner").get_data(as_text=True)
         self.assertIn('id="bike-schedule-modal"', partner_html)
-        self.assertIn('/static/js/partner.js?v=25', partner_html)
+        self.assertIn('/static/js/partner.js?v=26', partner_html)
         admin_html = self.client.get("/admin").get_data(as_text=True)
         self.assertIn('id="bike-schedule-modal"', admin_html)
 
@@ -3548,6 +3548,79 @@ class MotorbikeRentalPWATests(unittest.TestCase):
         self.assertIn("upload your receipt screenshot or downloaded receipt", pub_settings["payment_instructions"].lower())
         self.assertNotIn("reference no", pub_settings["payment_instructions"].lower())
 
+    def test_express_booking_form_omits_license_number_and_duplicates(self):
+        # 1) Express 1-page UI structure checks on homepage
+        index_html = self.client.get("/").get_data(as_text=True)
+        self.assertIn('id="quick-duration-bar"', index_html)
+        self.assertIn('data-days="1">1 Day</button>', index_html)
+        self.assertIn('data-days="2">2 Days</button>', index_html)
+        self.assertIn('data-days="3">3 Days</button>', index_html)
+        self.assertIn('data-days="7">1 Week</button>', index_html)
+        # Single merged pickup dropdown; duplicate preset dropdown removed
+        self.assertIn('id="booking-pickup-method"', index_html)
+        self.assertNotIn('id="booking-pickup-location-preset"', index_html)
+        # No manual license number typing input
+        self.assertNotIn('id="booking-license-number"', index_html)
+        self.assertIn('id="booking-license-photo"', index_html)
+        # Optional sections & terms collapsed in clean express drawers
+        self.assertIn('id="modal-availability-drawer"', index_html)
+        self.assertIn('id="booking-extras-drawer"', index_html)
+        self.assertIn('id="contract-terms-drawer"', index_html)
+
+        bike = self.client.get("/api/bikes").get_json()["bikes"][0]
+        p_date = self._future_str(28)
+        r_date = self._future_str(30)
+
+        # 2) Missing both license_number and license_photo is rejected
+        res_missing = self.client.post(
+            "/api/bookings",
+            data={
+                "bike_id": str(bike["id"]),
+                "customer_name": "Express Rider",
+                "customer_phone": "09172223344",
+                "customer_address": "Mambajao, Camiguin",
+                "pickup_date": p_date,
+                "return_date": r_date,
+                "payment_channel": "pay_at_shop",
+            },
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(res_missing.status_code, 400)
+        self.assertIn("license", res_missing.get_json()["error"].lower())
+
+        # 3) Uploading Driver's License photo WITHOUT typing license_number succeeds cleanly
+        lic_png = b"\x89PNG\r\n\x1a\n" + (b"\x00" * 64)
+        res_ok = self.client.post(
+            "/api/bookings",
+            data={
+                "bike_id": str(bike["id"]),
+                "customer_name": "Express Rider",
+                "customer_phone": "09172223344",
+                "customer_address": "Paras Beach Resort, Yumbing",
+                "pickup_date": p_date,
+                "return_date": r_date,
+                "payment_channel": "pay_at_shop",
+                "contract_agreed": "1",
+                "require_license_photo": "1",
+                "license_photo": (io.BytesIO(lic_png), "drivers-license.png"),
+            },
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(res_ok.status_code, 201)
+        booking = res_ok.get_json()["booking"]
+        self.assertEqual(booking["license_number"], "")
+        self.assertTrue(booking["license_photo_url"].startswith("/uploads/"))
+
+        # 4) Printable contract renders clean fallback text when license_number is blank
+        contract_resp = self.client.get(
+            f"/bookings/{booking['booking_code']}/contract?phone={booking['customer_phone']}"
+        )
+        self.assertEqual(contract_resp.status_code, 200)
+        contract_html = contract_resp.get_data(as_text=True)
+        self.assertIn("Verified via Attached License Photo", contract_html)
+        self.assertIn("Valid Driver's License Photo Uploaded", contract_html)
+
 
 if __name__ == "__main__":
     unittest.main()
+

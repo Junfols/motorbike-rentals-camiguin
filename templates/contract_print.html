@@ -339,7 +339,7 @@
         <div class="doc-panel-title">1. Renter &amp; Valid ID Verification</div>
         <div class="doc-kv-row"><span>Full Name:</span> <span>{{ b.customer_name }}</span></div>
         <div class="doc-kv-row"><span>Mobile / WhatsApp:</span> <span>{{ b.customer_phone }}</span></div>
-        <div class="doc-kv-row"><span>Driver's License / Permit #:</span> <span>{{ b.license_number }}</span></div>
+        <div class="doc-kv-row"><span>Driver's License / Permit #:</span> <span>{{ b.license_number or ("Verified via Attached License Photo" if b.license_photo_url else "To be verified on pickup") }}</span></div>
         <div class="doc-kv-row"><span>Valid ID Photo Status:</span> <span>{% if b.license_photo_url %}✓ Uploaded &amp; On File{% else %}Present Original ID on Handover{% endif %}</span></div>
         {% if b.customer_address %}
         <div class="doc-kv-row"><span>Renter Address:</span> <span>{{ b.customer_address }}</span></div>
@@ -496,9 +496,9 @@
         <strong style="display:block;margin-bottom:6px;font-size:0.8rem;">🪪 Valid Driver's License / Foreign Permit Photo</strong>
         {% if b.license_photo_url %}
         <img src="{{ b.license_photo_url }}" alt="Valid Driver's License Photo">
-        <div style="font-size:0.75rem;color:#059669;margin-top:4px;font-weight:600;">&#10003; License #{{ b.license_number }} Uploaded</div>
+        <div style="font-size:0.75rem;color:#059669;margin-top:4px;font-weight:600;">{% if b.license_number %}&#10003; License #{{ b.license_number }} Uploaded{% else %}&#10003; Valid Driver's License Photo Uploaded{% endif %}</div>
         {% else %}
-        <div style="padding:22px 10px;color:#64748b;font-size:0.8rem;">License #{{ b.license_number }} &mdash; Physical Valid ID verified upon handover</div>
+        <div style="padding:22px 10px;color:#64748b;font-size:0.8rem;">{% if b.license_number %}License #{{ b.license_number }} &mdash; {% endif %}Physical Valid ID verified upon handover</div>
         {% endif %}
       </div>
       <div class="proof-card">

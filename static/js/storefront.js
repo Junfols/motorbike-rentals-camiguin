@@ -242,9 +242,52 @@
     }
   }
 
+  function syncQuickDurationChips() {
+    const bar = document.getElementById("quick-duration-bar");
+    if (!bar) return;
+    const pStr = bookingPickup ? bookingPickup.value : "";
+    const rStr = bookingReturn ? bookingReturn.value : "";
+    const rentalType = typeof getSelectedRentalType === "function" ? getSelectedRentalType() : "full_day";
+    let activeDays = 0;
+    if (pStr && rStr && rentalType !== "half_day") {
+      const p = new Date(`${pStr}T00:00:00`);
+      const r = new Date(`${rStr}T00:00:00`);
+      const diff = Math.round((r - p) / 86400000);
+      if (diff >= 1) activeDays = diff;
+    }
+    bar.querySelectorAll(".quick-duration-chip").forEach((btn) => {
+      const d = Number(btn.getAttribute("data-days") || 0);
+      const isMatch = activeDays > 0 && d === activeDays;
+      btn.classList.toggle("active", isMatch);
+      btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
+    });
+  }
+
+  function syncBookingExtrasBadge() {
+    const badge = document.getElementById("booking-extras-badge");
+    if (!badge) return;
+    const parts = [];
+    if (extraHelmetCheckbox && extraHelmetCheckbox.checked) parts.push("Extra Helmet");
+    if (topBoxCheckbox && topBoxCheckbox.checked) parts.push("Top Box");
+    const dropoffEl = document.getElementById("booking-dropoff-location-preset");
+    if (dropoffEl && dropoffEl.value && dropoffEl.value !== "Same as Pickup Location") {
+      parts.push("Custom Return");
+    }
+    const notesEl = document.getElementById("booking-notes");
+    if (notesEl && notesEl.value.trim()) parts.push("Notes");
+    if (parts.length > 0) {
+      badge.textContent = `${parts.length} selected`;
+      badge.classList.remove("hidden");
+    } else {
+      badge.textContent = "";
+      badge.classList.add("hidden");
+    }
+  }
+
   function syncReturnDateUi() {
     syncDateWrap(searchReturnInput);
     syncDateWrap(bookingReturn);
+    syncQuickDurationChips();
   }
 
   function bindDatePickerPlaceholder(input) {
@@ -1004,6 +1047,10 @@
     if (bookingPaymentRef) bookingPaymentRef.value = "";
     if (bookingPaymentProof) bookingPaymentProof.value = "";
     if (typeof resetPaymentProofPreview === "function") resetPaymentProofPreview();
+    ["modal-availability-drawer", "booking-extras-drawer", "contract-terms-drawer"].forEach((id) => {
+      const d = document.getElementById(id);
+      if (d) d.open = false;
+    });
     if (bookingSubmitBtn) {
       bookingSubmitBtn.textContent = "Confirm Booking Request";
       bookingSubmitBtn.disabled = false;
@@ -1012,6 +1059,8 @@
     // Open modal immediately for instant feedback
     openModal("booking-modal");
     restoreCustomerProfile();
+    syncBookingExtrasBadge();
+    syncQuickDurationChips();
     syncPaymentChannelUi(true);
 
     // Step 2: Fetch full live schedule and quote in the background
@@ -1177,12 +1226,14 @@
           ? "Already booked for these dates — pick open green dates on the calendar above"
           : `${formatShortDate(pDate)} is already booked — tap a green open date on the calendar above.`;
         bookingSubmitBtn.disabled = true;
+        const availDrawer = document.getElementById("modal-availability-drawer");
+        if (availDrawer) availDrawer.open = true;
         syncNextAvailableBtn(
           findNextAvailableRange(state.currentBike, pDate, hasExplicitReturn ? bookingReturn.value : "")
         );
       } else if (!hasExplicitReturn) {
         quoteAvailability.className = "quote-availability muted";
-        quoteAvailability.textContent = "Select a return date above to check availability & total price.";
+        quoteAvailability.textContent = "Tap Quick pick (1 Day, 2 Days...) or Select a return date above to check availability & total price.";
         bookingSubmitBtn.disabled = false;
         syncNextAvailableBtn(null);
       } else {
@@ -1737,12 +1788,40 @@
 
   if (dropoffLocationPreset) {
     dropoffLocationPreset.addEventListener("change", () => {
+      syncBookingExtrasBadge();
       if (!deliveryAddressInput || !bookingPickupMethod) return;
       const currentVal = (deliveryAddressInput.value || "").replace(/\s*\(Drop-off:.*\)$/i, "").trim();
       if (currentVal && bookingPickupMethod.value !== "shop") {
         deliveryAddressInput.value = buildPresetDeliveryAddress(currentVal);
       }
     });
+  }
+
+  const quickDurationBar = document.getElementById("quick-duration-bar");
+  if (quickDurationBar) {
+    quickDurationBar.addEventListener("click", (e) => {
+      const chip = e.target.closest(".quick-duration-chip");
+      if (!chip || !bookingPickup || !bookingReturn) return;
+      const days = Math.max(1, Number(chip.getAttribute("data-days") || 1));
+      const basePickup = bookingPickup.value || toIsoLocal(new Date());
+      bookingPickup.value = basePickup;
+      bookingReturn.min = basePickup;
+      if (bookingRentalType && bookingRentalType.value === "half_day") {
+        bookingRentalType.value = "full_day";
+      }
+      bookingReturn.value = addDaysIso(basePickup, days);
+      syncReturnDateUi();
+      renderModalCalendar();
+      refreshQuote();
+    });
+  }
+
+  [extraHelmetCheckbox, topBoxCheckbox].forEach((cb) => {
+    if (cb) cb.addEventListener("change", syncBookingExtrasBadge);
+  });
+  const bookingNotesEl = document.getElementById("booking-notes");
+  if (bookingNotesEl) {
+    bookingNotesEl.addEventListener("input", syncBookingExtrasBadge);
   }
 
   const landmarkChipsEl = document.getElementById("landmark-chips");
@@ -2705,9 +2784,9 @@
         customer_name: document.getElementById("booking-customer-name").value.trim(),
         customer_phone: document.getElementById("booking-customer-phone").value.trim(),
         customer_address: document.getElementById("booking-customer-address")?.value.trim() || "",
-        license_number: document.getElementById("booking-license-number").value.trim(),
-        customer_email: document.getElementById("booking-customer-email").value.trim(),
-        notes: document.getElementById("booking-notes").value.trim(),
+        license_number: document.getElementById("booking-license-number")?.value.trim() || "",
+        customer_email: document.getElementById("booking-customer-email")?.value.trim() || "",
+        notes: document.getElementById("booking-notes")?.value.trim() || "",
       };
 
       const q = state.latestQuote;
@@ -2805,6 +2884,7 @@
         if (licensePreviewWrap) licensePreviewWrap.classList.add("hidden");
         resetPaymentProofPreview();
         syncReturnDateUi();
+        syncBookingExtrasBadge();
         deliveryAddressGroup.classList.add("hidden");
         deliveryAddressInput.required = false;
 

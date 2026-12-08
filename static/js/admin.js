@@ -528,8 +528,8 @@
                 <div class="text-muted" style="font-size:0.78rem;margin-top:2px;">${hasOnlineFee ? `${escapeHtml(payChannelLabel)}: ${escapeHtml(formatMoney(b.reservation_fee))}` : "Pay 100% at shop"}</div>
               </div>
               <div>
-                <span class="trip-detail-label">License #</span>
-                <strong>${escapeHtml(b.license_number)}</strong>
+                <span class="trip-detail-label">Driver's License</span>
+                <strong>${escapeHtml(b.license_number || (b.license_photo_url ? "✓ Photo Uploaded" : "—"))}</strong>
               </div>
             </div>
 
