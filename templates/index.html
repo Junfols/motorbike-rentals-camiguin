@@ -919,17 +919,27 @@
           </div>
 
           <div id="payment-proof-fields">
-            <div class="payment-proof-inputs">
-              <div class="form-group">
-                <label for="booking-payment-reference">Reference No. *</label>
-                <input type="text" id="booking-payment-reference" name="payment_reference" maxlength="64" placeholder="e.g., 1234567890123">
-              </div>
-              <div class="form-group">
-                <label for="booking-payment-proof">Receipt Screenshot (Optional)</label>
-                <input type="file" id="booking-payment-proof" name="payment_proof" accept="image/png,image/jpeg,image/webp">
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="booking-payment-proof">
+                <strong>Upload Payment Receipt (Screenshot or Downloaded Receipt) *</strong>
+              </label>
+              <input
+                type="file"
+                id="booking-payment-proof"
+                name="payment_proof"
+                accept="image/*,application/pdf,.pdf"
+              >
+              <div id="payment-proof-preview-container" class="hidden" style="margin-top:8px;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;">
+                <img id="payment-proof-preview-img" src="" alt="Payment Receipt Preview" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;">
+                <div id="payment-proof-file-badge" class="hidden" style="width:72px;height:72px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;">&#128196;</div>
+                <div style="flex:1;min-width:0;">
+                  <div id="payment-proof-filename" style="font-size:0.84rem;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                  <small class="text-muted">Receipt attached &bull; Ready to submit</small>
+                </div>
+                <button type="button" id="remove-payment-proof-btn" class="btn btn-sm btn-outline">Change</button>
               </div>
             </div>
-            <small class="field-hint">Send the exact down payment shown above, then enter the Reference No. or upload your receipt screenshot.</small>
+            <small class="field-hint">Send the exact down payment shown above via GCash or Maya, then upload your receipt screenshot or downloaded receipt (JPG, PNG, WEBP, or PDF).</small>
           </div>
         </div>
 
@@ -974,5 +984,5 @@
   window.INITIAL_FEATURED_SHOP = {{ (featured_shop or None) | tojson }};
   window.INITIAL_STOREFRONT_BOOTSTRAP = {{ (storefront_bootstrap or None) | tojson }};
 </script>
-<script src="/static/js/storefront.js?v=19"></script>
+<script src="/static/js/storefront.js?v=25"></script>
 {% endblock %}

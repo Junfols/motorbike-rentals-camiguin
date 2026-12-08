@@ -1686,7 +1686,7 @@ class MotorbikeRentalPWATests(unittest.TestCase):
     def test_qr_upload_accepts_jfif_and_highres_images_and_network_first_scripts(self):
         with self.client.get("/sw.js") as sw_resp:
             sw_text = sw_resp.get_data(as_text=True)
-        self.assertIn("motoride-pwa-v24", sw_text)
+        self.assertIn("motoride-pwa-v25", sw_text)
         self.assertIn('/static/js/', sw_text)
         home_html = self.client.get("/").get_data(as_text=True)
         self.assertIn("window.__deferredInstallPrompt", home_html)
@@ -1700,7 +1700,7 @@ class MotorbikeRentalPWATests(unittest.TestCase):
         login_resp = self.client.post("/api/admin/login", json={"password": "admin1234"})
         self.assertEqual(login_resp.status_code, 200)
         admin_html = self.client.get("/admin").get_data(as_text=True)
-        self.assertIn('/static/js/admin.js?v=19', admin_html)
+        self.assertIn('/static/js/admin.js?v=25', admin_html)
         self.assertIn('.jfif', admin_html)
 
         # Windows/Edge/Messenger saves often use .jfif -> served cleanly as image/jpeg
@@ -1740,7 +1740,7 @@ class MotorbikeRentalPWATests(unittest.TestCase):
     def test_return_date_defaults_to_select_date_prompt_without_prefill(self):
         index_html = self.client.get("/").get_data(as_text=True)
         self.assertIn('/static/css/style.css?v=24', index_html)
-        self.assertIn('/static/js/storefront.js?v=19', index_html)
+        self.assertIn('/static/js/storefront.js?v=25', index_html)
         self.assertIn('class="bike-card"', index_html)
         self.assertNotIn('<div class="loading-state">Loading motorbikes...</div>', index_html)
         self.assertIn('id="modal-availability-calendar"', index_html)
@@ -2011,7 +2011,7 @@ class MotorbikeRentalPWATests(unittest.TestCase):
 
         partner_html = self.client.get("/partner").get_data(as_text=True)
         self.assertIn('id="bike-schedule-modal"', partner_html)
-        self.assertIn('/static/js/partner.js?v=22', partner_html)
+        self.assertIn('/static/js/partner.js?v=25', partner_html)
         admin_html = self.client.get("/admin").get_data(as_text=True)
         self.assertIn('id="bike-schedule-modal"', admin_html)
 
@@ -3423,6 +3423,130 @@ class MotorbikeRentalPWATests(unittest.TestCase):
         # Partner dashboard includes My Shop Direct QR tab
         partner_html = self.client.get("/partner").get_data(as_text=True)
         self.assertIn("data-qr-shop-tab", partner_html)
+
+    def test_receipt_upload_replaces_reference_number_and_supports_downloaded_pdf(self):
+        # 1) Storefront booking form shows receipt upload (screenshot or downloaded receipt) and NO Reference No. input
+        index_html = self.client.get("/").get_data(as_text=True)
+        self.assertNotIn('id="booking-payment-reference"', index_html)
+        self.assertIn('id="booking-payment-proof"', index_html)
+        self.assertIn("Screenshot or Downloaded Receipt", index_html)
+        self.assertIn('accept="image/*,application/pdf,.pdf"', index_html)
+        self.assertIn('id="payment-proof-preview-container"', index_html)
+
+        # Partner & Admin scripts display View Payment Receipt link
+        with self.client.get("/static/js/partner.js") as pjs:
+            self.assertIn("View Payment Receipt", pjs.get_data(as_text=True))
+        with self.client.get("/static/js/admin.js") as ajs:
+            self.assertIn("View Payment Receipt", ajs.get_data(as_text=True))
+
+        # 2) Enable GCash down payment (required)
+        self.assertEqual(
+            self.client.post("/api/admin/login", json={"password": "admin1234"}).status_code,
+            200,
+        )
+        self.assertEqual(
+            self.client.put(
+                "/api/admin/settings",
+                json={
+                    "reservation_mode": "required",
+                    "reservation_percent": "30",
+                    "gcash_number": "09564596949",
+                    "gcash_account_name": "ANGELINE DANGAN",
+                },
+            ).status_code,
+            200,
+        )
+
+        bike = self.client.get("/api/bikes").get_json()["bikes"][0]
+        p1, r1 = self._future_str(12), self._future_str(14)
+        p2, r2 = self._future_str(16), self._future_str(18)
+
+        # 3) Missing receipt when require_payment_proof=1 fails with clear receipt upload message
+        missing_receipt = self.client.post(
+            "/api/bookings",
+            data={
+                "bike_id": str(bike["id"]),
+                "customer_name": "Carlo Reyes",
+                "customer_phone": "09171234567",
+                "license_number": "D01-24-556677",
+                "pickup_date": p1,
+                "return_date": r1,
+                "payment_channel": "gcash",
+                "require_payment_proof": "1",
+            },
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(missing_receipt.status_code, 400)
+        self.assertIn("receipt", missing_receipt.get_json()["error"].lower())
+
+        # 4) Uploading a receipt screenshot (PNG) with NO payment_reference succeeds
+        png_receipt = b"\x89PNG\r\n\x1a\nGCASH_SCREENSHOT_PROOF"
+        res_img = self.client.post(
+            "/api/bookings",
+            data={
+                "bike_id": str(bike["id"]),
+                "customer_name": "Carlo Reyes",
+                "customer_phone": "09171234567",
+                "license_number": "D01-24-556677",
+                "pickup_date": p1,
+                "return_date": r1,
+                "payment_channel": "gcash",
+                "require_payment_proof": "1",
+                "payment_proof": (io.BytesIO(png_receipt), "gcash_screenshot.png"),
+            },
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(res_img.status_code, 201)
+        b_img = res_img.get_json()["booking"]
+        self.assertEqual(b_img["payment_reference"], "")
+        self.assertEqual(b_img["payment_status"], "submitted")
+        self.assertTrue(b_img["payment_proof_url"].startswith("/uploads/proof_"))
+        served_img = self.client.get(b_img["payment_proof_url"])
+        self.assertEqual(served_img.status_code, 200)
+        self.assertEqual(served_img.data, png_receipt)
+
+        # 5) Uploading a downloaded PDF receipt with NO payment_reference succeeds and serves as application/pdf
+        pdf_receipt = b"%PDF-1.4\n1 0 obj <<>> endobj\ntrailer <<>>\n%%EOF"
+        res_pdf = self.client.post(
+            "/api/bookings",
+            data={
+                "bike_id": str(bike["id"]),
+                "customer_name": "Ana Cruz",
+                "customer_phone": "09179876543",
+                "license_number": "D01-24-889900",
+                "pickup_date": p2,
+                "return_date": r2,
+                "payment_channel": "gcash",
+                "require_payment_proof": "1",
+                "payment_proof": (io.BytesIO(pdf_receipt), "GCash-Receipt.pdf"),
+            },
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(res_pdf.status_code, 201)
+        b_pdf = res_pdf.get_json()["booking"]
+        self.assertEqual(b_pdf["payment_reference"], "")
+        self.assertTrue(b_pdf["payment_proof_url"].endswith(".pdf"))
+        served_pdf = self.client.get(b_pdf["payment_proof_url"])
+        self.assertEqual(served_pdf.status_code, 200)
+        self.assertEqual(served_pdf.mimetype, "application/pdf")
+        self.assertEqual(served_pdf.data, pdf_receipt)
+
+        # 6) Legacy Reference No. payment_instructions auto-migrates cleanly once
+        from db import get_connection, init_db
+        conn = get_connection(self.db_path)
+        try:
+            with conn:
+                conn.execute("DELETE FROM settings WHERE key = 'payment_receipt_instructions_v1'")
+                conn.execute(
+                    "UPDATE settings SET value = ? WHERE key = 'payment_instructions'",
+                    ("Scan QR then enter your 13-digit Reference No. before submitting.",),
+                )
+        finally:
+            conn.close()
+        init_db(self.db_path, seed_demo=False)
+        pub_settings = self.client.get("/api/settings").get_json()["settings"]
+        self.assertIn("upload your receipt screenshot or downloaded receipt", pub_settings["payment_instructions"].lower())
+        self.assertNotIn("reference no", pub_settings["payment_instructions"].lower())
 
 
 if __name__ == "__main__":

@@ -400,6 +400,7 @@
           <tr>
             <td>
               Down Payment ({{ b.payment_channel or "Online" }})
+              {% if b.payment_proof_url %} &bull; Receipt Uploaded{% endif %}
               {% if b.payment_reference %} &bull; Ref #: <code>{{ b.payment_reference }}</code>{% endif %}
               &bull; Status: <strong>{{ b.payment_status or "Submitted" }}</strong>
             </td>

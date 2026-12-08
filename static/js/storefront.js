@@ -157,7 +157,7 @@
     if (paymentInstructionsText) {
       paymentInstructionsText.textContent =
         (shop.payment_instructions || "").trim() ||
-        "Scan the QR code or send the down payment below, then enter your Reference No. before submitting.";
+        "Scan the QR code or send the down payment below, then upload your receipt screenshot or downloaded receipt before submitting.";
     }
 
     if (channelGcashWrap) channelGcashWrap.classList.toggle("hidden", !hasGcash);
@@ -1003,6 +1003,7 @@
     }
     if (bookingPaymentRef) bookingPaymentRef.value = "";
     if (bookingPaymentProof) bookingPaymentProof.value = "";
+    if (typeof resetPaymentProofPreview === "function") resetPaymentProofPreview();
     if (bookingSubmitBtn) {
       bookingSubmitBtn.textContent = "Confirm Booking Request";
       bookingSubmitBtn.disabled = false;
@@ -2351,6 +2352,109 @@
     });
   }
 
+  // Payment Receipt Screenshot / Downloaded Receipt Preview
+  const paymentProofPreviewWrap = document.getElementById("payment-proof-preview-container");
+  const paymentProofPreviewImg = document.getElementById("payment-proof-preview-img");
+  const paymentProofFileBadge = document.getElementById("payment-proof-file-badge");
+  const paymentProofFilename = document.getElementById("payment-proof-filename");
+  const removePaymentProofBtn = document.getElementById("remove-payment-proof-btn");
+
+  function resetPaymentProofPreview() {
+    if (paymentProofPreviewWrap) paymentProofPreviewWrap.classList.add("hidden");
+    if (paymentProofPreviewImg) {
+      paymentProofPreviewImg.src = "";
+      paymentProofPreviewImg.classList.remove("hidden");
+    }
+    if (paymentProofFileBadge) paymentProofFileBadge.classList.add("hidden");
+    if (paymentProofFilename) paymentProofFilename.textContent = "";
+  }
+
+  if (bookingPaymentProof) {
+    bookingPaymentProof.addEventListener("change", () => {
+      const file = bookingPaymentProof.files && bookingPaymentProof.files[0];
+      if (!file) {
+        resetPaymentProofPreview();
+        return;
+      }
+      if (paymentProofFilename) paymentProofFilename.textContent = file.name || "receipt";
+      const isPdf =
+        file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
+      if (isPdf) {
+        if (paymentProofPreviewImg) {
+          paymentProofPreviewImg.src = "";
+          paymentProofPreviewImg.classList.add("hidden");
+        }
+        if (paymentProofFileBadge) paymentProofFileBadge.classList.remove("hidden");
+        if (paymentProofPreviewWrap) paymentProofPreviewWrap.classList.remove("hidden");
+      } else {
+        if (paymentProofFileBadge) paymentProofFileBadge.classList.add("hidden");
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          if (paymentProofPreviewImg) {
+            paymentProofPreviewImg.src = e.target.result;
+            paymentProofPreviewImg.classList.remove("hidden");
+          }
+          if (paymentProofPreviewWrap) paymentProofPreviewWrap.classList.remove("hidden");
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  }
+
+  if (removePaymentProofBtn && bookingPaymentProof) {
+    removePaymentProofBtn.addEventListener("click", () => {
+      bookingPaymentProof.value = "";
+      resetPaymentProofPreview();
+      bookingPaymentProof.focus();
+    });
+  }
+
+  function compressImageIfNeeded(file, maxDimension = 1600, maxBytes = 1200000) {
+    if (!file || !file.type || !file.type.startsWith("image/") || file.size <= maxBytes) {
+      return Promise.resolve(file);
+    }
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onerror = () => resolve(file);
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onerror = () => resolve(file);
+        img.onload = () => {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (!w || !h) return resolve(file);
+          if (w > maxDimension || h > maxDimension) {
+            const scale = maxDimension / Math.max(w, h);
+            w = Math.max(1, Math.round(w * scale));
+            h = Math.max(1, Math.round(h * scale));
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return resolve(file);
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob(
+            (blob) => {
+              if (!blob || blob.size >= file.size) return resolve(file);
+              const baseName = (file.name || "upload").replace(/\.[^.]+$/, "");
+              try {
+                resolve(new File([blob], `${baseName}.jpg`, { type: "image/jpeg" }));
+              } catch (_) {
+                blob.name = `${baseName}.jpg`;
+                resolve(blob);
+              }
+            },
+            "image/jpeg",
+            0.84
+          );
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   // Auto-save & restore rider profile so returning tourists don't re-type info
   const CUSTOMER_PROFILE_KEY = "motoride_customer_profile";
 
@@ -2623,33 +2727,23 @@
         selectedChannel = qrUrl || gcashNum ? "gcash" : "maya";
         selectPaymentChannel(selectedChannel);
       }
-      const paymentReference = bookingPaymentRef ? bookingPaymentRef.value.trim() : "";
-      const proofFile =
+      const proofFileRaw =
         bookingPaymentProof && bookingPaymentProof.files ? bookingPaymentProof.files[0] : null;
 
       if (paymentActive && selectedChannel !== "pay_at_shop") {
         if (selectedChannel === "paymongo") {
-          // Automatic online payment via PayMongo: no manual receipt or reference number needed
-        } else {
-          if (paymentReference && paymentReference.length < 6) {
-            const msg = "Please enter your full GCash / Maya Reference No. (at least 6 characters).";
-            bookingFormError.textContent = msg;
-            bookingFormError.classList.remove("hidden");
-            showToast(msg, "error");
-            bookingPaymentRef?.focus();
-            return;
-          }
-          if (!paymentReference && !proofFile) {
-            const msg =
-              effectiveMode === "required"
-                ? "Reservation fee is required: please pay via GCash/Maya and enter your Reference No. or upload your receipt screenshot before proceeding."
-                : "Please enter your Reference No., upload a receipt screenshot, or choose 'Pay Full at Shop on Pickup'.";
-            bookingFormError.textContent = msg;
-            bookingFormError.classList.remove("hidden");
-            showToast(msg, "error");
-            bookingPaymentRef?.focus();
-            return;
-          }
+          // Automatic online payment via PayMongo: no manual receipt upload needed
+        } else if (!proofFileRaw) {
+          const msg =
+            effectiveMode === "required"
+              ? "Reservation fee is required: please pay via GCash/Maya and upload your receipt screenshot or downloaded receipt before submitting."
+              : "Please upload your receipt screenshot or downloaded receipt, or choose 'Pay Full at Shop on Pickup'.";
+          bookingFormError.textContent = msg;
+          bookingFormError.classList.remove("hidden");
+          showToast(msg, "error");
+          bookingPaymentProof?.scrollIntoView({ behavior: "smooth", block: "center" });
+          bookingPaymentProof?.focus();
+          return;
         }
       }
 
@@ -2657,16 +2751,26 @@
       bookingSubmitBtn.textContent = "Submitting...";
 
       try {
+        const [proofFile, optimizedLicenseFile] = await Promise.all([
+          proofFileRaw ? compressImageIfNeeded(proofFileRaw) : Promise.resolve(null),
+          licenseFile ? compressImageIfNeeded(licenseFile) : Promise.resolve(null),
+        ]);
+        const needReceipt = Boolean(
+          paymentActive && selectedChannel !== "pay_at_shop" && selectedChannel !== "paymongo"
+        );
         let fetchOpts;
-        if ((proofFile && paymentActive && selectedChannel !== "pay_at_shop") || licenseFile || sigData) {
+        if ((proofFile && paymentActive && selectedChannel !== "pay_at_shop") || optimizedLicenseFile || sigData) {
           const fd = new FormData();
           Object.entries(payload).forEach(([k, v]) => {
             fd.append(k, typeof v === "boolean" ? (v ? "true" : "false") : String(v ?? ""));
           });
           fd.append("payment_channel", selectedChannel);
-          fd.append("payment_reference", selectedChannel === "pay_at_shop" ? "" : paymentReference);
-          if (proofFile) fd.append("payment_proof", proofFile);
-          if (licenseFile) fd.append("license_photo", licenseFile);
+          fd.append("payment_reference", "");
+          if (needReceipt) fd.append("require_payment_proof", "1");
+          if (proofFile) fd.append("payment_proof", proofFile, proofFile.name || "receipt.jpg");
+          if (optimizedLicenseFile) {
+            fd.append("license_photo", optimizedLicenseFile, optimizedLicenseFile.name || "license.jpg");
+          }
           if (sigData) fd.append("signature_data", sigData);
           fd.append("contract_agreed", "1");
           fd.append("require_license_photo", "1");
@@ -2678,7 +2782,8 @@
             body: JSON.stringify({
               ...payload,
               payment_channel: selectedChannel,
-              payment_reference: selectedChannel === "pay_at_shop" ? "" : paymentReference,
+              payment_reference: "",
+              require_payment_proof: needReceipt,
               signature_data: sigData,
               contract_agreed: true,
               require_license_photo: true,
@@ -2698,6 +2803,7 @@
         bookingForm.reset();
         if (clearSigBtn) clearSigBtn.click();
         if (licensePreviewWrap) licensePreviewWrap.classList.add("hidden");
+        resetPaymentProofPreview();
         syncReturnDateUi();
         deliveryAddressGroup.classList.add("hidden");
         deliveryAddressInput.required = false;
@@ -2757,7 +2863,7 @@
       <div><strong>Pickup:</strong> ${escapeHtml(booking.pickup_time)} &bull; ${formatStorefrontPickupLabel(booking.pickup_method, booking.delivery_address)}</div>
       ${Number(booking.discount_saved || 0) > 0 ? `<div style="color:#059669;"><strong>Multi-Day Discount Saved:</strong> -${escapeHtml(formatMoney(booking.discount_saved))}</div>` : ""}
       <div><strong>Total Rental:</strong> ${escapeHtml(formatMoney(booking.total_amount))}</div>
-      ${Number(booking.reservation_fee || 0) > 0 ? `<div><strong>Down Payment (${escapeHtml((booking.payment_channel || "gcash").toUpperCase())}):</strong> ${escapeHtml(formatMoney(booking.reservation_fee))} (${escapeHtml(paymentStatusLabel(booking.payment_status))})${booking.payment_reference ? ` &bull; Ref # ${escapeHtml(booking.payment_reference)}` : ""}</div>` : ""}
+      ${Number(booking.reservation_fee || 0) > 0 ? `<div><strong>Down Payment (${escapeHtml((booking.payment_channel || "gcash").toUpperCase())}):</strong> ${escapeHtml(formatMoney(booking.reservation_fee))} (${escapeHtml(paymentStatusLabel(booking.payment_status))})${booking.payment_proof_url ? ` &bull; &#10003; Receipt Uploaded` : ""}${booking.payment_reference ? ` &bull; Ref # ${escapeHtml(booking.payment_reference)}` : ""}</div>` : ""}
       <div><strong>Balance Due on Pickup:</strong> ${escapeHtml(formatMoney(booking.balance_due !== undefined && booking.balance_due !== null ? booking.balance_due : booking.total_amount))}</div>
       <div><strong>Status:</strong> <span class="badge badge-pending">Pending Shop Confirmation</span></div>
     `;

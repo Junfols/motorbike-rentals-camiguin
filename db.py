@@ -49,6 +49,7 @@ MEDIA_MIME_TYPES = {
     "jpeg": "image/jpeg",
     "jfif": "image/jpeg",
     "webp": "image/webp",
+    "pdf": "application/pdf",
 }
 
 SECRET_SETTING_KEYS = {
@@ -778,7 +779,7 @@ def init_db(db_path: str | None = None, db_url: str | None = None, seed_demo: bo
                 "gcash_number": "",
                 "gcash_qr_url": "",
                 "maya_number": "",
-                "payment_instructions": "Scan the GCash QR or send the down payment, then enter your 13-digit Reference No. before submitting. Pay the remaining balance at the shop on pickup.",
+                "payment_instructions": "Scan the GCash QR or send the down payment, then upload your receipt screenshot or downloaded receipt before submitting. Pay the remaining balance at the shop on pickup.",
                 "admin_password_hash": generate_password_hash(initial_admin_pw),
                 "secret_key": initial_secret,
             }
@@ -1185,6 +1186,30 @@ def init_db(db_path: str | None = None, db_url: str | None = None, seed_demo: bo
                 )
                 conn.execute(
                     "INSERT INTO settings (key, value) VALUES ('down_payment_30pct_v1', '1') "
+                    "ON CONFLICT (key) DO NOTHING"
+                )
+
+            receipt_instr_flag = conn.execute(
+                "SELECT value FROM settings WHERE key = 'payment_receipt_instructions_v1'"
+            ).fetchone()
+            if not receipt_instr_flag:
+                cur_instr = conn.execute(
+                    "SELECT value FROM settings WHERE key = 'payment_instructions'"
+                ).fetchone()
+                cur_text = (cur_instr["value"] if cur_instr else "") or ""
+                if not cur_text or "reference no" in cur_text.lower():
+                    new_instr = (
+                        "Scan the GCash QR or send the down payment, then upload your receipt "
+                        "screenshot or downloaded receipt before submitting. Pay the remaining "
+                        "balance at the shop on pickup."
+                    )
+                    conn.execute(
+                        "INSERT INTO settings (key, value) VALUES ('payment_instructions', ?) "
+                        "ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+                        (new_instr,),
+                    )
+                conn.execute(
+                    "INSERT INTO settings (key, value) VALUES ('payment_receipt_instructions_v1', '1') "
                     "ON CONFLICT (key) DO NOTHING"
                 )
 

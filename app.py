@@ -166,6 +166,36 @@ def _validate_image_upload(
     return unique_name, raw_bytes, mime
 
 
+ALLOWED_RECEIPT_EXTENSIONS = ALLOWED_IMAGE_EXTENSIONS | {"pdf"}
+
+
+def _validate_payment_proof_upload(
+    proof_file,
+    prefix: str = "proof",
+    max_bytes: int = 8 * 1024 * 1024,
+) -> tuple[str, bytes, str | None] | None:
+    """Validate an uploaded payment receipt screenshot (image) or downloaded PDF receipt."""
+    if not proof_file or not getattr(proof_file, "filename", ""):
+        return None
+    orig_name = str(proof_file.filename)
+    ext = orig_name.rsplit(".", 1)[1].lower() if "." in orig_name else ""
+    if ext not in ALLOWED_RECEIPT_EXTENSIONS:
+        raise ValueError("Uploaded receipt must be a screenshot (PNG, JPG, JPEG, WEBP) or downloaded PDF receipt.")
+    raw_bytes = proof_file.read()
+    if not raw_bytes:
+        raise ValueError("Uploaded receipt file is empty.")
+    if len(raw_bytes) > max_bytes:
+        limit_mb = max(1, max_bytes // (1024 * 1024))
+        raise ValueError(f"Uploaded receipt must be {limit_mb} MB or smaller.")
+    safe_name = secure_filename(orig_name) or f"receipt.{ext}"
+    if "." not in safe_name:
+        safe_name = f"{safe_name}.{ext}"
+    prefix_clean = f"{prefix.strip('_')}_" if prefix.strip("_") else ""
+    unique_name = f"{prefix_clean}{secrets.token_hex(6)}_{safe_name}"
+    mime = "application/pdf" if ext == "pdf" else ((getattr(proof_file, "mimetype", None) or "").strip() or None)
+    return unique_name, raw_bytes, mime
+
+
 def _save_validated_image(
     conn,
     validated: tuple[str, bytes, str | None],
@@ -1363,6 +1393,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         notes = (payload.get("notes") or "").strip()
         payment_channel = str(payload.get("payment_channel") or "pay_at_shop").strip().lower()
         payment_reference = str(payload.get("payment_reference") or "").strip()
+        require_payment_proof = _as_bool(payload.get("require_payment_proof"), default=False)
 
         if not bike_id or not isinstance(bike_id, int):
             try:
@@ -1428,7 +1459,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         if payment_channel not in ("pay_at_shop", "gcash", "maya", "paymongo"):
             return jsonify({"error": "Invalid payment method selected."}), 400
         try:
-            validated_proof = _validate_image_upload(proof_file, prefix="proof")
+            validated_proof = _validate_payment_proof_upload(proof_file, prefix="proof")
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
@@ -1578,14 +1609,27 @@ def create_app(test_config: dict | None = None) -> Flask:
                         ),
                         400,
                     )
+                if require_payment_proof and validated_proof is None:
+                    conn.rollback()
+                    return (
+                        jsonify(
+                            {
+                                "error": (
+                                    "Please upload your payment receipt screenshot or "
+                                    "downloaded receipt before submitting."
+                                )
+                            }
+                        ),
+                        400,
+                    )
                 if not payment_reference and validated_proof is None:
                     conn.rollback()
                     return (
                         jsonify(
                             {
                                 "error": (
-                                    "Please enter your GCash / Maya Reference No. or upload "
-                                    "your payment receipt screenshot."
+                                    "Please upload your payment receipt screenshot or "
+                                    "downloaded receipt."
                                 )
                             }
                         ),
