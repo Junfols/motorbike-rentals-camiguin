@@ -171,23 +171,21 @@
   <div id="partner-dashboard-view" class="hidden">
     <div id="partner-status-banner" class="status-notice hidden"></div>
 
-    <div class="admin-top-bar">
+    <div class="admin-top-bar partner-top-bar">
       <div class="partner-top-identity">
         <div id="partner-top-avatar" class="partner-top-avatar">SH</div>
-        <div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <h1 id="partner-shop-title" style="margin:0;">Partner Shop</h1>
+        <div class="partner-top-meta">
+          <div class="partner-top-title-row">
+            <h1 id="partner-shop-title">Partner Shop</h1>
             <span id="partner-status-badge" class="badge"></span>
           </div>
-          <p class="text-muted" id="partner-shop-subtitle"></p>
+          <p class="text-muted partner-top-subtitle" id="partner-shop-subtitle"></p>
         </div>
       </div>
-      <div class="admin-top-actions">
-        <button type="button" class="btn btn-primary btn-sm" data-push-toggle="1">🔔 Enable Push Alerts</button>
+      <div class="admin-top-actions partner-top-actions">
+        <button type="button" class="btn btn-primary btn-sm push-toggle-action" data-push-toggle="1">🔔 Enable Push Alerts</button>
         <button type="button" class="btn btn-outline btn-sm" data-push-test="1" title="Test if notifications work on this device">Test Alert</button>
-        <button type="button" id="partner-quick-copy-link-btn" class="btn btn-outline btn-sm">Copy FB Shop Link</button>
-        <a id="partner-preview-shop-link" href="/" target="_blank" rel="noopener" class="btn btn-outline btn-sm">View Public Shop</a>
-        <button type="button" id="partner-refresh-btn" class="btn btn-outline btn-sm">Refresh</button>
+        <button type="button" id="partner-refresh-btn" class="btn btn-outline btn-sm">↻ Refresh</button>
         <button type="button" id="partner-logout-btn" class="btn btn-outline btn-sm">Sign Out</button>
       </div>
     </div>
@@ -204,32 +202,32 @@
     <!-- Tab 1: Overview -->
     <div id="ptab-overview" class="partner-tab-panel">
       <!-- Partner Live Profile & Cover Photo Showcase -->
-      <div class="card partner-branding-showcase-card" style="margin-bottom:20px;overflow:hidden;padding:0;border:1px solid var(--border-color);border-radius:14px;background:var(--card-bg);">
-        <div id="overview-cover-preview" class="partner-cover-preview" style="height:150px;position:relative;background:linear-gradient(135deg,#0f172a 0%,#0f766e 100%);overflow:hidden;">
-          <img id="overview-cover-img" src="" alt="Shop Cover Photo" class="partner-cover-preview-img hidden" style="width:100%;height:100%;object-fit:cover;display:block;">
-          <div class="partner-cover-preview-overlay" style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.65) 100%);"></div>
-          <div style="position:absolute;top:12px;right:12px;display:flex;gap:8px;">
-            <button type="button" class="btn btn-sm partner-upload-pill" data-jump-tab="profile" style="background:rgba(15,23,42,0.85);color:#fff;backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.25);">
-              &#128247; Edit Profile &amp; Cover Photos
+      <div class="card partner-branding-showcase-card partner-showcase-card">
+        <div id="overview-cover-preview" class="partner-cover-preview partner-showcase-cover">
+          <img id="overview-cover-img" src="" alt="Shop Cover Photo" class="partner-cover-preview-img hidden">
+          <div class="partner-cover-preview-overlay"></div>
+          <div class="partner-showcase-cover-actions">
+            <button type="button" class="btn btn-sm partner-upload-pill partner-edit-cover-btn" data-jump-tab="profile">
+              &#128247; Edit Photos
             </button>
           </div>
         </div>
-        <div style="padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;position:relative;">
-          <div style="display:flex;align-items:center;gap:14px;">
-            <div id="overview-logo-preview" style="width:68px;height:68px;border-radius:50%;border:3px solid #ffffff;overflow:hidden;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;box-shadow:0 4px 14px rgba(15,23,42,0.18);margin-top:-38px;position:relative;z-index:2;">
+        <div class="partner-showcase-body">
+          <div class="partner-showcase-identity">
+            <div id="overview-logo-preview" class="partner-showcase-logo">
               <span id="overview-logo-fallback">SH</span>
-              <img id="overview-logo-img" src="" alt="Shop Logo" class="hidden" style="width:100%;height:100%;object-fit:cover;">
+              <img id="overview-logo-img" src="" alt="Shop Logo" class="hidden">
             </div>
-            <div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <h3 id="overview-shop-name" style="margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em;">Partner Shop</h3>
+            <div class="partner-showcase-info">
+              <div class="partner-showcase-title-row">
+                <h3 id="overview-shop-name">Partner Shop</h3>
                 <span class="badge badge-success">&#10003; Active Partner</span>
               </div>
-              <p id="overview-shop-meta" class="text-muted" style="margin:2px 0 0;font-size:13px;">Camiguin Island</p>
+              <p id="overview-shop-meta" class="text-muted partner-showcase-meta">Camiguin Island</p>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="overview-copy-link-btn" class="btn btn-primary btn-sm">
+          <div class="partner-showcase-actions">
+            <button type="button" id="overview-copy-link-btn" class="btn btn-primary btn-sm partner-showcase-primary-btn">
               &#128279; Copy Link for FB Page
             </button>
             <button type="button" class="btn btn-outline btn-sm" data-open-app-qr="shop">

@@ -1686,7 +1686,7 @@ class MotorbikeRentalPWATests(unittest.TestCase):
     def test_qr_upload_accepts_jfif_and_highres_images_and_network_first_scripts(self):
         with self.client.get("/sw.js") as sw_resp:
             sw_text = sw_resp.get_data(as_text=True)
-        self.assertIn("motoride-pwa-v26", sw_text)
+        self.assertIn("motoride-pwa-v27", sw_text)
         self.assertIn('/static/js/', sw_text)
         home_html = self.client.get("/").get_data(as_text=True)
         self.assertIn("window.__deferredInstallPrompt", home_html)
@@ -1739,7 +1739,7 @@ class MotorbikeRentalPWATests(unittest.TestCase):
 
     def test_return_date_defaults_to_select_date_prompt_without_prefill(self):
         index_html = self.client.get("/").get_data(as_text=True)
-        self.assertIn('/static/css/style.css?v=26', index_html)
+        self.assertIn('/static/css/style.css?v=27', index_html)
         self.assertIn('/static/js/storefront.js?v=26', index_html)
         self.assertIn('class="bike-card"', index_html)
         self.assertNotIn('<div class="loading-state">Loading motorbikes...</div>', index_html)
@@ -2012,6 +2012,15 @@ class MotorbikeRentalPWATests(unittest.TestCase):
         partner_html = self.client.get("/partner").get_data(as_text=True)
         self.assertIn('id="bike-schedule-modal"', partner_html)
         self.assertIn('/static/js/partner.js?v=26', partner_html)
+        self.assertIn('class="admin-top-actions partner-top-actions"', partner_html)
+        self.assertIn('class="partner-showcase-logo"', partner_html)
+        self.assertIn('class="partner-showcase-actions"', partner_html)
+        self.assertNotIn('id="partner-quick-copy-link-btn"', partner_html)
+        with self.client.get("/static/css/style.css") as css_resp:
+            css_text = css_resp.get_data(as_text=True)
+        self.assertIn("overflow-x: clip;", css_text)
+        self.assertIn(".partner-showcase-logo", css_text)
+        self.assertIn("aspect-ratio: 1 / 1;", css_text)
         admin_html = self.client.get("/admin").get_data(as_text=True)
         self.assertIn('id="bike-schedule-modal"', admin_html)
 
