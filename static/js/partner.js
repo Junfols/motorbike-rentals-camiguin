@@ -1329,6 +1329,52 @@
     }
   }
 
+  function compressPartnerImageIfNeeded(file, maxDimension = 1600, maxBytes = 1400000) {
+    if (!file || !file.type || !file.type.startsWith("image/") || file.size <= maxBytes) {
+      return Promise.resolve(file);
+    }
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onerror = () => resolve(file);
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onerror = () => resolve(file);
+        img.onload = () => {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (!w || !h) return resolve(file);
+          if (w > maxDimension || h > maxDimension) {
+            const scale = maxDimension / Math.max(w, h);
+            w = Math.max(1, Math.round(w * scale));
+            h = Math.max(1, Math.round(h * scale));
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return resolve(file);
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob(
+            (blob) => {
+              if (!blob || blob.size >= file.size) return resolve(file);
+              const baseName = (file.name || "photo").replace(/\.[^.]+$/, "");
+              try {
+                resolve(new File([blob], `${baseName}.jpg`, { type: "image/jpeg" }));
+              } catch (_) {
+                blob.name = `${baseName}.jpg`;
+                resolve(blob);
+              }
+            },
+            "image/jpeg",
+            0.86
+          );
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   async function uploadPartnerBrandingMedia(formData, successMessage) {
     profileError.classList.add("hidden");
     try {
@@ -1351,8 +1397,10 @@
   if (profLogoFile) {
     profLogoFile.addEventListener("change", async () => {
       if (!profLogoFile.files || !profLogoFile.files[0]) return;
+      showToast("Uploading profile picture...", "success");
+      const optimized = await compressPartnerImageIfNeeded(profLogoFile.files[0], 900, 900000);
       const fd = new FormData();
-      fd.append("logo_image", profLogoFile.files[0]);
+      fd.append("logo_image", optimized, optimized.name || "profile.jpg");
       await uploadPartnerBrandingMedia(fd, "Profile picture uploaded!");
       profLogoFile.value = "";
     });
@@ -1362,8 +1410,10 @@
   if (profCoverFile) {
     profCoverFile.addEventListener("change", async () => {
       if (!profCoverFile.files || !profCoverFile.files[0]) return;
+      showToast("Uploading cover photo...", "success");
+      const optimized = await compressPartnerImageIfNeeded(profCoverFile.files[0], 1600, 1400000);
       const fd = new FormData();
-      fd.append("cover_image", profCoverFile.files[0]);
+      fd.append("cover_image", optimized, optimized.name || "cover.jpg");
       await uploadPartnerBrandingMedia(fd, "Cover photo uploaded!");
       profCoverFile.value = "";
     });

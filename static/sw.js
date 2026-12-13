@@ -1,4 +1,4 @@
-const CACHE_VERSION = "motoride-pwa-v27";
+const CACHE_VERSION = "motoride-pwa-v28";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -14,7 +14,7 @@ const PRECACHE_URLS = [
   "/static/js/push.js?v=18",
   "/static/js/storefront.js?v=26",
   "/static/js/bookings.js?v=26",
-  "/static/js/partner.js?v=26",
+  "/static/js/partner.js?v=28",
   "/static/assets/camiguin-hero.jpg?v=24",
   "/static/icons/icon-192.png?v=20",
   "/static/icons/icon-512.png?v=20",

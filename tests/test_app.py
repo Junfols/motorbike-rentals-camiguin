@@ -1686,7 +1686,7 @@ class MotorbikeRentalPWATests(unittest.TestCase):
     def test_qr_upload_accepts_jfif_and_highres_images_and_network_first_scripts(self):
         with self.client.get("/sw.js") as sw_resp:
             sw_text = sw_resp.get_data(as_text=True)
-        self.assertIn("motoride-pwa-v27", sw_text)
+        self.assertIn("motoride-pwa-v28", sw_text)
         self.assertIn('/static/js/', sw_text)
         home_html = self.client.get("/").get_data(as_text=True)
         self.assertIn("window.__deferredInstallPrompt", home_html)
@@ -2011,7 +2011,12 @@ class MotorbikeRentalPWATests(unittest.TestCase):
 
         partner_html = self.client.get("/partner").get_data(as_text=True)
         self.assertIn('id="bike-schedule-modal"', partner_html)
-        self.assertIn('/static/js/partner.js?v=26', partner_html)
+        self.assertIn('/static/js/partner.js?v=28', partner_html)
+        self.assertIn('id="prof-logo-file" name="logo_image" accept="image/*" class="sr-only-file"', partner_html)
+        self.assertIn('id="prof-cover-file" name="cover_image" accept="image/*" class="sr-only-file"', partner_html)
+        self.assertIn('id="p-bike-image-file" name="image" accept="image/*"', partner_html)
+        self.assertNotIn('id="prof-logo-file" name="logo_image" accept="image/*" capture=', partner_html)
+        self.assertNotIn('id="prof-cover-file" name="cover_image" accept="image/*" capture=', partner_html)
         self.assertIn('class="admin-top-actions partner-top-actions"', partner_html)
         self.assertIn('class="partner-showcase-logo"', partner_html)
         self.assertIn('class="partner-showcase-actions"', partner_html)

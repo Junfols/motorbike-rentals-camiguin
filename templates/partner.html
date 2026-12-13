@@ -365,8 +365,8 @@
       </div>
 
       <form id="partner-profile-form" class="card settings-form" enctype="multipart/form-data">
-        <input type="file" id="prof-logo-file" name="logo_image" accept="image/*" capture="environment" class="sr-only-file">
-        <input type="file" id="prof-cover-file" name="cover_image" accept="image/*" capture="environment" class="sr-only-file">
+        <input type="file" id="prof-logo-file" name="logo_image" accept="image/*" class="sr-only-file">
+        <input type="file" id="prof-cover-file" name="cover_image" accept="image/*" class="sr-only-file">
         <h3>Shop Information</h3>
         <div class="form-grid-2">
           <div class="form-group">
@@ -602,8 +602,8 @@
 
       <div class="form-grid-2">
         <div class="form-group">
-          <label for="p-bike-image-file">📷 Direct Mobile Camera / Gallery Photo Upload</label>
-          <input type="file" id="p-bike-image-file" name="image" accept="image/*" capture="environment">
+          <label for="p-bike-image-file">📷 Camera / Gallery Photo Upload</label>
+          <input type="file" id="p-bike-image-file" name="image" accept="image/*">
           <div id="p-bike-photo-preview-wrap" class="hidden" style="margin-top:8px;">
             <img id="p-bike-photo-preview-img" src="" alt="Motorbike Preview" style="max-height:130px;border-radius:10px;border:1px solid #cbd5e1;object-fit:cover;">
           </div>
@@ -716,5 +716,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/js/partner.js?v=26"></script>
+<script src="/static/js/partner.js?v=28"></script>
 {% endblock %}
